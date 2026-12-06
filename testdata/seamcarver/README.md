@@ -3,8 +3,8 @@
 What the original SeamCarving Java (the `seamcarver-web/SeamCarving` submodule, compiled
 untouched) makes of each fixture. Every seam carver engine must reproduce them pixel for pixel. They
 are written by `seamcarver-web/src/oracle/java/GoldenWriter.java` and checked by
-`../graphql-server/gradlew -p seamcarver-web check` (see "Seam carver goldens" in the top-level
-README.md); don't edit them by hand.
+`../graphql-server/gradlew -p seamcarver-web check` (see "Seam carver goldens" in
+[`docs/seam-carver.md`](../../docs/seam-carver.md#seam-carver-goldens)); don't edit them by hand.
 
 Each case is a pair of files:
 

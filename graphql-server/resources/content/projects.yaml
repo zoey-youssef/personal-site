@@ -1,7 +1,7 @@
 # The copy of each project's card on the site, keyed by the project's id. The projects themselves,
 # their order, category and whether the home page features them, are ProjectId
 # (src/Models/ProjectInfo/ProjectId.kt); this file must have exactly one entry for each of them,
-# with every field. The server refuses to start otherwise. See "Site copy" in the README.
+# with every field. The server refuses to start otherwise. See docs/site-copy.md.
 #
 #   title:       the card's heading
 #   description: the card's one-line summary

@@ -1,6 +1,6 @@
 # Readies a checkout of the repository for building the site: checks out its submodules and
 # installs the toolchains and packages the builds need. CI's test jobs and the deploy's bundle job
-# share it. See "CI" in README.md.
+# share it. See docs/ci.md.
 name: Set up the build
 description: Checks out the submodules, restores the splat scene's download cache, ZGAL's wasi-sdk and wasm-bindgen, and installs Racket, Node, Java, Gradle, Rust, lavapipe and cwebp
 inputs:
@@ -27,7 +27,7 @@ runs:
         SEAMCARVING_DEPLOY_KEY: ${{ inputs.seamcarving-deploy-key }}
       run: |
         if [[ -z ${SEAMCARVING_DEPLOY_KEY} ]]; then
-            echo "::error::The SEAMCARVING_DEPLOY_KEY secret isn't set; see CI in README.md"
+            echo "::error::The SEAMCARVING_DEPLOY_KEY secret isn't set; see docs/ci.md"
             exit 1
         fi
         ssh_dir=${RUNNER_TEMP}/ssh

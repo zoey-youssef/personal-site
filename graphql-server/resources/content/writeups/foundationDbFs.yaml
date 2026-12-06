@@ -1,5 +1,5 @@
 # The foundationDbFs project page's copy; its title is its card's, in ../projects.yaml.
-# See "Site copy" in the README. The server refuses to start if this file is invalid.
+# See docs/site-copy.md. The server refuses to start if this file is invalid.
 #
 #   context:  one line under the title: school, course, year
 #   video:    shown in place of the card's image: the YouTube id and a title
@@ -7,7 +7,7 @@
 #             the text into the `|` block, indented; blank lines separate paragraphs, and the line
 #             breaks inside a paragraph are joined with spaces, so hard-wrapped text is fine.
 #             A figure is an SVG in graphql-server/assets/writeups/foundationDbFs/ (see "Write-up
-#             diagrams" in the README), with alt text and a caption.
+#             diagrams" in docs/site-copy.md), with alt text and a caption.
 #   links:    buttons under the body: a title and an https:// url
 #
 # Adapted from the project's README (github.com/zoey-youssef/foundationdb-fs).

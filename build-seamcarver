@@ -31,7 +31,7 @@
 # Needs Java (the Gradle wrapper picks a JDK 21 toolchain), Node 24, jq, and what
 # seamcarver-web/flat/build.sh needs: the Rust toolchain its rust-toolchain.toml pins (rustup) and
 # wasm-bindgen-cli at the crate's exact wasm-bindgen version (see "Seam carver Rust engine" in
-# README.md).
+# docs/seam-carver.md).
 set -euo pipefail
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )

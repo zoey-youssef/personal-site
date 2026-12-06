@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds the site and deploys it to the server: ./bundle, then ./ship. See "Deployment" in
-# README.md.
+# Builds the site and deploys it to the server: ./bundle, then ./ship. See
+# docs/deployment.md.
 set -euo pipefail
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )

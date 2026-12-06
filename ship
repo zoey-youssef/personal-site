@@ -7,8 +7,8 @@
 #
 # The zip goes on the command's stdin, and the command is the only one it runs, so the same call
 # works for a deploy key limited to restrict,command="~/server-deploy" (which ignores the command
-# sent) and for a normal login. server-deploy has to be on the server already; see "Deployment" in
-# README.md for the one-time bootstrap.
+# sent) and for a normal login. server-deploy has to be on the server already; see "Server setup" in
+# docs/deployment.md for the one-time bootstrap.
 set -euo pipefail
 
 EC2_USER=ec2-user

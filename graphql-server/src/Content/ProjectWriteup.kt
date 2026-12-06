@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeParseException
 
-// A project's page, from resources/content/writeups/<id>.yaml (see the README's "Site copy"). The
+// A project's page, from resources/content/writeups/<id>.yaml (see docs/site-copy.md). The
 // page's title, and its image unless it has a video, are the project's card's (ProjectInfo), so
 // they can't drift.
 data class ProjectWriteup(

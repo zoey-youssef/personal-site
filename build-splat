@@ -17,7 +17,7 @@
 # ${SPLAT_CACHE_DIR}/<sha256> (by default ${XDG_CACHE_HOME:-~/.cache}/personal-site/splat; CI's
 # setup-build sets it to the directory it caches) and checked against the lock's sha256s and sizes. A stream whose header isn't the lock's (magic, format version, splats, SH degree), or a
 # checkout whose stream format version isn't the lock's, is refused: a viewer refuses a stream of
-# another version, so the lock and the submodule change together (see README.md).
+# another version, so the lock and the submodule change together (see docs/splat.md).
 #
 # Building needs what vk_splats' web build needs: Racket 8 (ZGAL's compiler), Node 24 and npm. The
 # screenshot is drawn under Node on Dawn, so it needs a GPU too (lavapipe in CI), and cwebp (brew
@@ -67,7 +67,7 @@ checkout_version=$(sed -n 's/^(define streamVersion (uint \([0-9][0-9]*\)))$/\1/
 if [ "${checkout_version}" != "${stream_version}" ]; then
     echo "The viewer at ${SPLAT_DIR} reads stream format version ${checkout_version:-?}, but" \
         "splat-scene.json locks a scene of version ${stream_version}: release a scene of that" \
-        "version and lock it in the same commit as the submodule bump (README.md)" >&2
+        "version and lock it in the same commit as the submodule bump (docs/splat.md)" >&2
     exit 1
 fi
 

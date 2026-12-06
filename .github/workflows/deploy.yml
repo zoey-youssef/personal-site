@@ -1,7 +1,7 @@
 # Builds the site's bundle once and deploys it. CI calls it once every commit a push brings has
 # passed: on master it ships the bundle to the server from the production environment and checks
 # the live site; on any other branch it is a dry run, which lists the bundle and what deploying it
-# would add and delete. See "Continuous deployment" in README.md.
+# would add and delete. See "Continuous deployment" in docs/deployment.md.
 #
 # As in CI, the job that runs the commit's code, npm and Gradle (bundle) gets a read-only token
 # and no other secret than SeamCarving's deploy key. The jobs that hold a token that can read the
@@ -205,7 +205,7 @@ jobs:
           KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
         run: |
           if [[ -z ${SSH_KEY} || -z ${KNOWN_HOSTS} ]]; then
-              echo "::error::The production environment's SSH_KEY or KNOWN_HOSTS secret isn't set; see Continuous deployment in README.md"
+              echo "::error::The production environment's SSH_KEY or KNOWN_HOSTS secret isn't set; see Continuous deployment in docs/deployment.md"
               exit 1
           fi
           ssh_dir=${RUNNER_TEMP}/ssh

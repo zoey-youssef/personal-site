@@ -1,6 +1,6 @@
-// A project's page, as graphql-server's projectWriteup query serves it (see "Site copy" in the
-// README). The page's title, and its image unless it has a video, come from projectInfo, so they
-// match the project's card.
+// A project's page, as graphql-server's projectWriteup query serves it (see docs/site-copy.md).
+// The page's title, and its image unless it has a video, come from projectInfo, so they match the
+// project's card.
 
 // The projects with a write-up page: graphql-server has a write-up for each PROFESSIONAL project
 // and those in ProjectWriteupLoader.WRITTEN_UP

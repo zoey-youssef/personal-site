@@ -3,7 +3,7 @@ package com.zyoussef.Content
 import com.fasterxml.jackson.core.type.TypeReference
 import com.zyoussef.Models.ProjectInfo.ProjectId
 
-// A project's copy, as written in resources/content/projects.yaml (see the README's "Site copy")
+// A project's copy, as written in resources/content/projects.yaml (see docs/site-copy.md)
 data class ProjectCopy(
     // The card's heading
     val title: String,

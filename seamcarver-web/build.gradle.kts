@@ -1,7 +1,7 @@
 // The seam carver's web engines and their golden oracle. Run with the backend's wrapper:
 //   ../graphql-server/gradlew -p seamcarver-web check                         the goldens
 //   ../graphql-server/gradlew -p seamcarver-web buildWasmGC generateJavaScript  the Java for the browser
-// See "Seam carver goldens" and "Seam carver in the browser" in README.md.
+// See "Seam carver goldens" and "Seam carver in the browser" in docs/seam-carver.md.
 
 import org.teavm.gradle.api.JSModuleType
 

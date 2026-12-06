@@ -1,5 +1,5 @@
 # The metaAvatars project page's copy; its title and image are its card's, in ../projects.yaml.
-# See "Site copy" in the README. The server refuses to start if this file is invalid.
+# See docs/site-copy.md. The server refuses to start if this file is invalid.
 #
 #   context:  one line under the title: employer, year, role
 #   imageAlt: the alt text of the page's image (the card's thumbnail)

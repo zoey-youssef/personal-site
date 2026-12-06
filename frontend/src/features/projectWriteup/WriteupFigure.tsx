@@ -39,7 +39,7 @@ type Load = 'loading' | 'loaded' | 'failed';
 
 // A write-up's diagram with its caption. The SVG is fetched and put in the page itself rather than
 // shown with <img>, so that the site's stylesheet colours it for the current theme (by the classes
-// in "Write-up diagrams" in the README) and its text can be selected and searched.
+// in "Write-up diagrams" in docs/site-copy.md) and its text can be selected and searched.
 function WriteupFigure({ figure }: { figure: Figure }) {
     const holder = useRef<HTMLDivElement>(null);
     const [load, setLoad] = useState<Load>('loading');

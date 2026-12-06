@@ -1,6 +1,6 @@
 # Builds and tests every commit a push brings, each one in its own job, and posts a commit status
 # on each, so a branch shows which of its commits pass. Then the deploy job (deploy.yml) deploys
-# master's tip, or dry-runs a branch's. See "CI" and "Continuous deployment" in README.md.
+# master's tip, or dry-runs a branch's. See docs/ci.md and docs/deployment.md.
 #
 # Only the jobs that run no code from the repository's commits, npm, Gradle or third-party actions
 # can post statuses: the test jobs build and test with a read-only token, while the pending job
