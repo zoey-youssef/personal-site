@@ -47,3 +47,7 @@ The seam carver page (`frontend/src/features/seamCarver/`) carves on a web worke
 PNGs are decoded, and the download encoded, in JavaScript (`fast-png`), not through a canvas, whose readback browsers with fingerprinting protection add noise to: a colour or palette PNG without an embedded colour profile gives exactly the pixels the Java read with ImageIO (greyscale, 16-bit and colour-profiled PNGs may differ slightly, as may other formats and the odd PNG that `fast-png` refuses, which the browser decodes). The worker encodes the download, so a large result doesn't stall the page.
 
 Before a carve estimated at over 5 s (from the per-engine constants in `engine/estimate.ts`, measured with the timings above), the page says how long it will take and waits for the visitor; a carve shows its progress and can be cancelled. See "Web workers" in [`frontend/README.md`](../frontend/README.md#web-workers) for the worker. `e2e/tests/seamCarver.spec.ts` carves the `e2e-gradient` golden through the page on each engine variant in Chromium and Firefox and compares the result's canvas with it pixel for pixel.
+
+## Traps
+
+- TeaVM 0.17's Gradle DSL has no published docs; `javap` the plugin's jar. Its shape: `teavm { all { mainClass }; js { moduleType = JSModuleType.ES2015; obfuscated; targetFileName }; wasmGC { targetFileName; modularRuntime; obfuscated; debugInformation } }`.

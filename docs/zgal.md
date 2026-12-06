@@ -39,3 +39,8 @@ The end-to-end tests (`zgalSource.spec.ts`) check that each served `<name>.zgal`
 ## Frames and canvases
 
 Both pages run their programs in frames of the programs' own pages (`ZgalFrame.tsx`); `ZgalCanvas.tsx` runs one in a canvas of the site's page instead, importing its main (`<name>.zgal.main.js`) at run time and calling its `mount` (ZGAL's "Other pages embed programs"). It stops the program on unmount and mounts it again when its main, scaling or command line changes. Every mount, in whichever `ZgalCanvas`, first waits until the programs stopped before it have stopped, as each has its own WebGPU device and copy of its assets, so a canvas re-keyed or reached again by navigating back doesn't hold a second copy of a scene. The runtime's stop aborts the program's asset downloads rather than awaiting them, so a stalled download doesn't hold up the next mount. Its `onState` and its box's `data-zgal` attribute give the state (`loading` as each mount starts, then `running`, `stopped` or `failed`). The dev and preview servers forward `/assets/zgal` to the backend, so such an import works in both.
+
+## Traps
+
+- To check a ZGAL mount in the dev or preview server without Gradle, serve a temporary directory laid out as `assets/zgal/...` with `python3 -m http.server` and point `BACKEND_URL` at it.
+- The Scribble docs' body font really is serif; to check their styling, check which stylesheets loaded.
