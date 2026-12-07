@@ -137,7 +137,7 @@ runs:
     - name: Retry Maven Central for longer
       # Gradle tries a download that fails with a 429 or a dropped connection 3 times, 1 s then
       # 2 s apart, which a cold matrix rate-limited by Maven Central outlasts. These internal,
-      # unsupported properties (read by ErrorHandlingModuleComponentRepository in Gradle 9.9.2;
+      # unsupported properties (read by ErrorHandlingModuleComponentRepository in Gradle 9.9;
       # the similar org.gradle.internal.network.retry.* only cover publishing) make it 6 tries,
       # 2 s apart and doubling: about a minute. In the user home's gradle.properties, so every
       # build in the job gets them.

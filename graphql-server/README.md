@@ -1,6 +1,6 @@
 # zyoussef.com Backend
 
-The site's backend: a [Ktor](https://ktor.io) 3.6.1 server (Netty engine) in Kotlin 2.4.21 that serves the frontend's build, the assets and the GraphQL API, and carves images for the Seam Carver page. GraphQL runs on [KGraphQL](https://github.com/stuebingerb/KGraphQL), the maintained fork `de.stuebingerb:kgraphql` (the original `com.apurebase:kgraphql` stopped at Ktor 2).
+The site's backend: a [Ktor](https://ktor.io) 3.6.1 server (Netty engine) in Kotlin 2.5 that serves the frontend's build, the assets and the GraphQL API, and carves images for the Seam Carver page. GraphQL runs on [KGraphQL](https://github.com/stuebingerb/KGraphQL), the maintained fork `de.stuebingerb:kgraphql` (the original `com.apurebase:kgraphql` stopped at Ktor 2).
 
 The build uses a JDK 21 toolchain (`jvmToolchain(21)`), so building needs a JDK 21 installed (no toolchain resolver is configured to download one) and its classes need Java 21 to run, on the server too.
 
