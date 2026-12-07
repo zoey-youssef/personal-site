@@ -8,7 +8,7 @@ plugins {
     application
     // The one place the Kotlin version is set: the plugin adds the matching kotlin-stdlib, and
     // kotlin("reflect") below takes it too. A literal, so Dependabot can update it.
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
 }
 
 group = "com.zyoussef"
