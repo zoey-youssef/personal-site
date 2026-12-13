@@ -25,7 +25,7 @@
 		"games": [
 			{ "id": "gunhed_fortress", "title": "Gunhed: Fortress", "playOnClick": false, "flashes": false },
 			{ "id": "gunhed_towers", "title": "Gunhed: Towers", "playOnClick": false, "flashes": false },
-			{ "id": "gunhed_boss", "title": "Gunhed: Boss", "playOnClick": false, "flashes": false }
+			{ "id": "gunhed_boss", "title": "Gunhed: Boss", "playOnClick": true, "flashes": true }
 		]
 	}
 ]
