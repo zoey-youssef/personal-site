@@ -1,9 +1,10 @@
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { withoutWebGPUAdapter } from './pageChecks';
 
-import { GAMES, showGame } from './ppuGames';
+import { CONSOLES, GAMES, showGame } from './ppuGames';
 
 const BUILT_GAMES = resolve(__dirname, '../../graphql-server/assets/ppu');
 
@@ -60,5 +61,50 @@ test('shows screenshots in browsers without WebGPU', { tag: '@firefox' }, async 
             const { naturalWidth, naturalHeight } = image as HTMLImageElement;
             return [naturalWidth, naturalHeight];
         })).toEqual([width, height]);
+    }
+});
+
+// The games' boxes, by title, in a window of this width. The stills fill the same boxes as the frames.
+async function gameBoxes(page: Page, width: number) {
+    await page.setViewportSize({ width, height: 900 });
+    const boxes = new Map<string, { left: number, right: number, top: number, width: number }>();
+    for (const { title } of GAMES) {
+        const { x, y, width: boxWidth } = (await page.getByAltText(title).boundingBox())!;
+        boxes.set(title, { left: x, right: x + boxWidth, top: y, width: boxWidth });
+    }
+    return boxes;
+}
+
+test('lays each console\'s games out in centred rows, at twice their size', { tag: '@firefox' }, async ({ page }) => {
+    await page.addInitScript(() => {
+        delete (Navigator.prototype as { gpu?: unknown }).gpu;
+    });
+    await page.goto('/projects/vkPPU');
+    await expect(page.getByAltText(GAMES[0].title)).toBeVisible();
+
+    // The most games of each width that fit in a row: 2 x 320 and 2 x 256 pixels, and the gaps
+    for (const { width, perRow } of [
+        { width: 1000, perRow: { 320: 1, 256: 1 } },
+        { width: 1280, perRow: { 320: 1, 256: 2 } },
+        { width: 1440, perRow: { 320: 2, 256: 2 } },
+        { width: 1680, perRow: { 320: 2, 256: 3 } },
+    ]) {
+        const boxes = await gameBoxes(page, width);
+        const center = await page.evaluate(() => document.documentElement.clientWidth / 2);
+        for (const { console: name, width: picture, games } of CONSOLES) {
+            const rows = new Map<number, { left: number, right: number, width: number }[]>();
+            for (const { title } of games) {
+                const box = boxes.get(title)!;
+                expect(box.width, `${title} at ${width}`).toBeCloseTo(2 * picture, 0);
+                rows.set(box.top, [...rows.get(box.top) ?? [], box]);
+            }
+            const most = perRow[picture as keyof typeof perRow];
+            expect(Math.max(...[...rows.values()].map(row => row.length)), `${name} at ${width}`)
+                .toBe(Math.min(most, games.length));
+            for (const row of rows.values()) {
+                expect(Math.abs((row[0].left + row.at(-1)!.right) / 2 - center), `${name} at ${width}`).toBeLessThan(1);
+            }
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     }
 });

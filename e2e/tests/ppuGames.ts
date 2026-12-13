@@ -2,6 +2,8 @@ import { Page } from '@playwright/test';
 // The list the page shows and ./build-ppu builds into the backend's assets
 import CONSOLES from '../../frontend/src/features/ppu/games.json';
 
+export { CONSOLES };
+
 // Each game with its console's picture size
 export const GAMES = CONSOLES.flatMap(({ width, height, games }) => games.map(game => ({ ...game, width, height })));
 

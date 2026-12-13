@@ -1,4 +1,5 @@
 @use "sass:color";
+@use "sass:map";
 
 // Styling on top of Bootstrap, replacing Slate's beveled gradients and text shadows
 // with flat surfaces, rounded corners and a little depth on hover.
@@ -669,6 +670,30 @@ iframe {
 // A failed run's messages, one per line
 .filter-failure {
   white-space: pre-wrap;
+}
+
+// The PPU's page ==============================================================
+
+// Wide windows give the games up to 1600px rather than the site's container, so that two of the
+// Genesis's pictures (640px each) or three of the PC Engine's (512px) fit in a row. The page's
+// text and the link below it keep the place and line length they have on the other pages.
+@include media-breakpoint-up(xl) {
+  $site-width: map.get($container-max-widths, xl);
+
+  .container:has(> .ppu-page),
+  .ppu-page {
+    // The page's container sits in the app's, each with its gutter
+    max-width: 1600px + 2 * $grid-gutter-width;
+  }
+
+  .ppu-page ~ .container {
+    max-width: $site-width - $grid-gutter-width;
+  }
+
+  .ppu-intro {
+    max-width: $site-width - 2 * $grid-gutter-width;
+    margin: 0 auto;
+  }
 }
 
 // Splat viewer ================================================================
