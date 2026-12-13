@@ -1,56 +1,53 @@
 import React from 'react';
-import { Alert, Col, Container, Row } from 'react-bootstrap';
+import { Alert, Container } from 'react-bootstrap';
 import ButtonLink from '../ButtonLink';
-import ZgalFrame, { hasWebGPU } from '../zgal/ZgalFrame';
+import { hasWebGPU } from '../zgal/ZgalFrame';
+import PpuGame, { Game } from './PpuGame';
 // The consoles and their games, which ./build-ppu builds into the backend's assets and the
 // end-to-end tests check, from this list too
-import CONSOLES from './games.json';
+import GAMES_BY_CONSOLE from './games.json';
 
 export const GITHUB_URL = 'https://github.com/zoey-youssef/vk_ppu';
 
-export const gamePage = (id: string) => `/assets/ppu/${id}/${id}.zgal.html`;
-export const gameScreenshot = (id: string) => `/assets/ppu/${id}/screenshot.png`;
+interface Console {
+	console: string,
+	// Its picture, in pixels
+	width: number,
+	height: number,
+	games: Game[],
+}
 
-// The NES draws 256 x 240 pixels; the frame holds them at twice that, and the game picks the
-// largest whole scale that fits, so its pixels stay square on narrow screens too
-const FRAME_STYLE: React.CSSProperties = {
-	display: 'block',
-	width: '100%',
-	maxWidth: 512,
-	aspectRatio: '256 / 240',
-	border: 0,
-	background: '#000',
-};
+// Typed here, so that the type check refuses a list that misses a field
+export const CONSOLES: Console[] = GAMES_BY_CONSOLE;
 
 function PpuPage() {
-	const webGPU = hasWebGPU();
 	return (
 		<Container>
 			<h2>Vulkan Retro PPU</h2>
 			<p>
 				The NES draws its frames with a picture processing unit (PPU), which composes the screen
-				from 8 x 8 pixel tiles, palettes and sprites held in its own memory. This project
-				reimplements it as a compute shader, rendering memory dumped from an emulator into an
-				image every frame, and animates two title screens the way the games do.
+				from 8 x 8 pixel tiles, palettes and sprites held in its own memory. The Genesis and the
+				PC Engine have video chips that work in a similar way, with more colors and sprites.
+				This project reimplements all three as compute shaders, rendering memory dumped from an
+				emulator into an image every frame.
 				The games are written in ZGAL, a language I made for declaring shaders, render graphs and
 				apps, which compiles them to Vulkan and, for this page, to WebGPU.
 			</p>
 			<ButtonLink variant="primary" href={GITHUB_URL} className="mb-4">View on GitHub</ButtonLink>
-			{!webGPU && (
+			{!hasWebGPU() && (
 				<Alert variant="warning">
 					These games need a browser that supports WebGPU, so below is a frame from each.
 				</Alert>
 			)}
-			<Row>
-				{CONSOLES.flatMap(({ games }) => games).map(game => (
-					<Col key={game.id} lg={6} className="mb-4">
-						<h4>{game.title}</h4>
-						{webGPU
-							? <ZgalFrame src={gamePage(game.id)} title={game.title} style={FRAME_STYLE} scaling="whole-multiples" />
-							: <img src={gameScreenshot(game.id)} alt={game.title} style={{ ...FRAME_STYLE, imageRendering: 'pixelated' }} />}
-					</Col>
-				))}
-			</Row>
+			{CONSOLES.map(({ console: name, width, height, games }) => (
+				<section key={name} aria-label={name}>
+					<h3>{name}</h3>
+					{/* As many as fit side by side at twice their size, so none drops to a smaller scale */}
+					<div className="d-flex flex-wrap column-gap-3">
+						{games.map(game => <PpuGame key={game.id} game={game} width={width} height={height} />)}
+					</div>
+				</section>
+			))}
 		</Container>
 	);
 }

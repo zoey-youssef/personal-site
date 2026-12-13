@@ -9,7 +9,7 @@ export function hasWebGPU(): boolean {
 // How the program's canvas fills the frame. With 'whole-multiples' the page runner (where it is
 // ZGAL's, which positions the canvas absolutely) centres it at the largest whole multiple of the
 // program's size that fits (at least 1) and pixelated, which keeps pixel art square but crops a
-// canvas larger than the frame; 'fit' scales it to the frame instead.
+// canvas larger than the frame, unless pictureWidth is given; 'fit' scales it to the frame instead.
 export type Scaling = 'whole-multiples' | 'fit';
 
 // Overrides the runner's inline canvas size, offset (centring a canvas larger than the frame gives a
@@ -24,11 +24,14 @@ interface Props {
 	title: string,
 	style: React.CSSProperties,
 	scaling: Scaling,
+	// The program's width, for 'whole-multiples': a frame narrower than it (on a small phone) shrinks
+	// the picture to fit, as 'fit' does, rather than cropping it
+	pictureWidth?: number,
 }
 
 // Runs a ZGAL program for the web in a frame of its generated page, as ZGAL's page runner takes
 // over the whole document it runs in (its canvas, title and window-wide input listeners)
-function ZgalFrame({ src, title, style, scaling }: Props) {
+function ZgalFrame({ src, title, style, scaling, pictureWidth }: Props) {
 	const frameRef = useRef<HTMLIFrameElement>(null);
 	const [failed, setFailed] = useState(false);
 
@@ -43,9 +46,10 @@ function ZgalFrame({ src, title, style, scaling }: Props) {
 			if (!root) {
 				return;
 			}
-			if (scaling === 'fit') {
+			if (scaling === 'fit' || pictureWidth !== undefined) {
 				const fit = frame.contentDocument!.createElement('style');
-				fit.textContent = FIT_STYLE;
+				// The frame's own width is its page's viewport
+				fit.textContent = scaling === 'fit' ? FIT_STYLE : `@media (width < ${pictureWidth}px) { ${FIT_STYLE} }`;
 				frame.contentDocument!.head.append(fit);
 			}
 			const check = () => setFailed(root.dataset.zgal === 'failed');
@@ -58,7 +62,7 @@ function ZgalFrame({ src, title, style, scaling }: Props) {
 			frame.removeEventListener('load', watch);
 			observer?.disconnect();
 		};
-	}, [scaling]);
+	}, [scaling, pictureWidth]);
 
 	return (
 		<>

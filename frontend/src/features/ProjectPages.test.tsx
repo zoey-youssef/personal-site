@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import RaytracerPage from './raytracer/RaytracerPage';
 import WebGLDemoPage from './webgl/WebGLDemoPage';
-import PpuPage, { GITHUB_URL } from './ppu/PpuPage';
+import PpuPage, { CONSOLES, GITHUB_URL } from './ppu/PpuPage';
+import PpuGame from './ppu/PpuGame';
 import ZgalPage, { GITHUB_URL as ZGAL_GITHUB_URL, SampleView } from './zgal/ZgalPage';
 import { HeadlessSample, SAMPLES, WindowSample } from './zgal/samples';
 import ImageFilterDemo, { DEFAULT_SETTINGS, filterCommandLine, STALLED_RUN_MS } from './zgal/ImageFilterDemo';
@@ -221,13 +222,70 @@ describe('PpuPage', () => {
         expect(screen.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', GITHUB_URL);
     });
 
-    it('runs each game in a frame of its generated page', () => {
-        setWebGPU(true);
+    it('groups the games by console', () => {
         render(<PpuPage />);
 
-        expect(screen.getByTitle('Super Mario Bros. 3')).toHaveAttribute('src', '/assets/ppu/smb3/smb3.zgal.html');
-        expect(screen.getByTitle('Batman')).toHaveAttribute('src', '/assets/ppu/batman/batman.zgal.html');
+        expect(screen.getAllByRole('heading', { level: 3 }).map(heading => heading.textContent))
+            .toEqual(['NES', 'Genesis', 'PC Engine']);
+        for (const { console: name, games } of CONSOLES) {
+            const section = within(screen.getByRole('region', { name }));
+            expect(section.getAllByRole('heading', { level: 4 }).map(heading => heading.textContent))
+                .toEqual(games.map(game => game.title));
+        }
+    });
+
+    it('shows every listed game, playing unless it waits for a click', () => {
+        setWebGPU(true);
+        const { container } = render(<PpuPage />);
+
+        const games = CONSOLES.flatMap(listed => listed.games);
+        const playing = games.filter(game => !game.playOnClick);
+        const waiting = games.filter(game => game.playOnClick);
+        expect([...container.querySelectorAll('iframe')].map(frame => [frame.title, frame.getAttribute('src')]))
+            .toEqual(playing.map(({ id, title }) => [title, `/assets/ppu/${id}/${id}.zgal.html`]));
+        expect([...container.querySelectorAll('img')].map(still => [still.alt, still.getAttribute('src')]))
+            .toEqual(waiting.map(({ id, title }) => [title, `/assets/ppu/${id}/screenshot.png`]));
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('sizes each frame for its console\'s picture', () => {
+        setWebGPU(true);
+        render(<PpuGame game={{ id: 'a', title: 'A', playOnClick: false, flashes: false }} width={320} height={224} />);
+
+        const frame = screen.getByTitle('A');
+        expect(frame.style.aspectRatio).toBe('320 / 224');
+        expect(frame.parentElement!.style.maxWidth).toBe('640px');
+    });
+
+    it('plays a game that waits for a click when asked, and stops it', async () => {
+        setWebGPU(true);
+        render(<PpuGame game={{ id: 'a', title: 'A', playOnClick: true, flashes: false }} width={320} height={224} />);
+        expect(screen.queryByTitle('A')).not.toBeInTheDocument();
+        expect(screen.getByAltText('A')).toHaveAttribute('src', '/assets/ppu/a/screenshot.png');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Play A' }));
+        expect(screen.getByTitle('A')).toHaveAttribute('src', '/assets/ppu/a/a.zgal.html');
+        expect(screen.queryByAltText('A')).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Stop A' }));
+        expect(screen.queryByTitle('A')).not.toBeInTheDocument();
+        expect(screen.getByAltText('A')).toBeInTheDocument();
+    });
+
+    it('warns of a game that flashes beside its play button, before and while it plays', async () => {
+        setWebGPU(true);
+        render(<PpuGame game={{ id: 'a', title: 'A', playOnClick: true, flashes: true }} width={320} height={224} />);
+
+        expect(screen.getByRole('button', { name: 'Play A' })).toHaveAccessibleDescription('Warning: flashes rapidly');
+        await userEvent.click(screen.getByRole('button', { name: 'Play A' }));
+        expect(screen.getByText('Warning: flashes rapidly')).toBeInTheDocument();
+    });
+
+    it('offers no play button without WebGPU', () => {
+        render(<PpuGame game={{ id: 'a', title: 'A', playOnClick: true, flashes: false }} width={320} height={224} />);
+
+        expect(screen.getByAltText('A')).toBeInTheDocument();
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
     it('shows a frame from each game when the browser has no WebGPU', () => {
@@ -236,15 +294,16 @@ describe('PpuPage', () => {
 
         expect(screen.getByRole('alert')).toHaveTextContent('These games need a browser that supports WebGPU');
         expect(container.querySelector('iframe')).toBeNull();
-        expect(screen.getByAltText('Super Mario Bros. 3')).toHaveAttribute('src', '/assets/ppu/smb3/screenshot.png');
-        expect(screen.getByAltText('Batman')).toHaveAttribute('src', '/assets/ppu/batman/screenshot.png');
+        for (const { id, title } of CONSOLES.flatMap(listed => listed.games)) {
+            expect(screen.getByAltText(title)).toHaveAttribute('src', `/assets/ppu/${id}/screenshot.png`);
+        }
     });
 
     it('says so when a game fails to run', async () => {
         setWebGPU(true);
-        render(<PpuPage />);
+        render(<PpuGame game={{ id: 'a', title: 'A', playOnClick: false, flashes: false }} width={256} height={240} />);
         // jsdom doesn't load the game's page, so the frame gets a document standing in for it
-        const frame = screen.getByTitle('Batman');
+        const frame = screen.getByTitle('A');
         const gameDocument = document.implementation.createHTMLDocument();
         Object.defineProperty(frame, 'contentDocument', { value: gameDocument });
 
@@ -256,9 +315,10 @@ describe('PpuPage', () => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         gameDocument.documentElement.dataset.zgal = 'failed';
 
-        expect(await screen.findByRole('alert')).toHaveTextContent("Batman couldn't run in this browser.");
-        // The games keep the runner's whole-multiple scaling, so their pixels stay square
-        expect(gameDocument.head.querySelector('style')).toBeNull();
+        expect(await screen.findByRole('alert')).toHaveTextContent("A couldn't run in this browser.");
+        // The games keep the runner's whole-multiple scaling, so their pixels stay square, except in
+        // a frame narrower than the picture's 256 pixels, which would crop them
+        expect(gameDocument.head.querySelector('style')!.textContent).toMatch(/^@media \(width < 256px\) \{.*\}$/);
     });
 });
 

@@ -17,7 +17,7 @@ class SimpleProjectInfoRepositoryTest {
     private val expected = listOf(
         ProjectInfo("Broad Museum AR Experience", "broadAR", "Location tracked AR Experience I worked on at Meta", "/assets/projectThumbnail/broad.webp"),
         ProjectInfo("Mobile 3D Avatars", "metaAvatars", "Mobile & AR rendering changes for Avatar Style Upgrade", "/assets/projectThumbnail/ava.webp"),
-        ProjectInfo("Vulkan Retro PPU", "vkPPU", "Vulkan Compute Pipeline for rendering NES games", "/assets/projectThumbnail/ppu.webp"),
+        ProjectInfo("Vulkan Retro PPU", "vkPPU", "Vulkan compute pipelines for rendering NES, Genesis and PC Engine games", "/assets/projectThumbnail/ppu.webp"),
         ProjectInfo("ZGAL", "zgal", "A language for GPU programs that compiles to Vulkan and WebGPU", "/assets/projectThumbnail/zgal.webp"),
         ProjectInfo("Gaussian Splatting", "splats", "A 3D Gaussian splatting trainer and real-time viewer written in ZGAL, running in the browser with WebGPU", "/assets/projectThumbnail/splats.webp"),
         ProjectInfo("Sokoban AI", "sokoban", "A* and Q Learning implementations to solve the game Sokoban", "/assets/projectThumbnail/sokoban.webp"),

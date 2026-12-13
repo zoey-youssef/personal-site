@@ -46,7 +46,7 @@ metaAvatars:
 
 vkPPU:
   title: Vulkan Retro PPU
-  description: Vulkan Compute Pipeline for rendering NES games
+  description: Vulkan compute pipelines for rendering NES, Genesis and PC Engine games
   thumbnail: /assets/projectThumbnail/ppu.webp
 
 zgal:

@@ -1,9 +1,31 @@
 [
 	{
 		"console": "NES",
+		"width": 256,
+		"height": 240,
 		"games": [
-			{ "id": "smb3", "title": "Super Mario Bros. 3" },
-			{ "id": "batman", "title": "Batman" }
+			{ "id": "smb3", "title": "Super Mario Bros. 3", "playOnClick": false, "flashes": false },
+			{ "id": "batman", "title": "Batman", "playOnClick": false, "flashes": false }
+		]
+	},
+	{
+		"console": "Genesis",
+		"width": 320,
+		"height": 224,
+		"games": [
+			{ "id": "truxton_fortress", "title": "Truxton: Fortress", "playOnClick": false, "flashes": false },
+			{ "id": "truxton_base", "title": "Truxton: Base", "playOnClick": false, "flashes": false },
+			{ "id": "truxton_lightning", "title": "Truxton: Lightning", "playOnClick": false, "flashes": false }
+		]
+	},
+	{
+		"console": "PC Engine",
+		"width": 256,
+		"height": 242,
+		"games": [
+			{ "id": "gunhed_fortress", "title": "Gunhed: Fortress", "playOnClick": false, "flashes": false },
+			{ "id": "gunhed_towers", "title": "Gunhed: Towers", "playOnClick": false, "flashes": false },
+			{ "id": "gunhed_boss", "title": "Gunhed: Boss", "playOnClick": false, "flashes": false }
 		]
 	}
 ]
