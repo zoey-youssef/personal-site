@@ -2,14 +2,11 @@ import React from 'react';
 import { Alert, Col, Container, Row } from 'react-bootstrap';
 import ButtonLink from '../ButtonLink';
 import ZgalFrame, { hasWebGPU } from '../zgal/ZgalFrame';
+// The consoles and their games, which ./build-ppu builds into the backend's assets and the
+// end-to-end tests check, from this list too
+import CONSOLES from './games.json';
 
 export const GITHUB_URL = 'https://github.com/zoey-youssef/vk_ppu';
-
-// The games ./build-ppu builds into the backend's assets
-const GAMES = [
-	{ id: 'smb3', title: 'Super Mario Bros. 3' },
-	{ id: 'batman', title: 'Batman' },
-];
 
 export const gamePage = (id: string) => `/assets/ppu/${id}/${id}.zgal.html`;
 export const gameScreenshot = (id: string) => `/assets/ppu/${id}/screenshot.png`;
@@ -45,7 +42,7 @@ function PpuPage() {
 				</Alert>
 			)}
 			<Row>
-				{GAMES.map(game => (
+				{CONSOLES.flatMap(({ games }) => games).map(game => (
 					<Col key={game.id} lg={6} className="mb-4">
 						<h4>{game.title}</h4>
 						{webGPU

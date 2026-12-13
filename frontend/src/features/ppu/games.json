@@ -1,0 +1,9 @@
+[
+	{
+		"console": "NES",
+		"games": [
+			{ "id": "smb3", "title": "Super Mario Bros. 3" },
+			{ "id": "batman", "title": "Batman" }
+		]
+	}
+]
