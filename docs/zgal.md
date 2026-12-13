@@ -2,7 +2,7 @@
 
 ## The Vulkan Retro PPU
 
-The Vulkan Retro PPU's page (`/projects/vkPPU`) runs its games in the browser on WebGPU. They are built from the [vk_ppu](https://github.com/zoey-youssef/vk_ppu) submodule (`external/vk_ppu`, with its own `zgal` submodule at `external/zgal`) by `./build-ppu` into `graphql-server/assets/ppu`, which git ignores and the backend serves as `/assets/ppu/<game>/`. Run it before the end-to-end tests or a local backend, and again after updating the submodule; `./bundle` (and so `./deploy`) runs it itself. Building needs what the PPU's `make web` needs, Racket 8 and Node 24 with npm, and `jq`.
+The Vulkan Retro PPU's page (`/projects/vkPPU`) runs its games in the browser on WebGPU. They are built from the [vk_ppu](https://github.com/zoey-youssef/vk_ppu) submodule (`external/vk_ppu`, with its own `zgal` submodule at `external/zgal`) by `./build-ppu` into `graphql-server/assets/ppu`, which git ignores and the backend serves as `/assets/ppu/<game>/`. Run it before the end-to-end tests or a local backend, and again after updating the submodule; `./bundle` (and so `./deploy`) runs it itself. Building needs what the PPU's `make web` needs, Racket 8, Node 24 with npm and `curl` (its ZGAL downloads the wasi-sdk release it pins into `external/vk_ppu/external/zgal/.cache/` the first time, as [`./build-zgal`](#build-zgal) does into its own), and `jq`.
 
 The games are listed once, in `frontend/src/features/ppu/games.json`, by console: the page shows them from it, `./build-ppu` copies the ones it lists, and the end-to-end tests check each. A game's `id` is its name in the PPU's `make web` (`build/web/<id>`) and `tests/approved/<id>`, whose frame 60 is what browsers without WebGPU see.
 

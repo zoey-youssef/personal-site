@@ -5,8 +5,9 @@
 #
 #   ./build-ppu [ppu checkout]     defaults to the external/vk_ppu submodule
 #
-# Building needs what the PPU's `make web` needs: Racket 8 (ZGAL's compiler), Node 24 and npm. jq
-# reads the list of games.
+# Building needs what the PPU's `make web` needs: Racket 8 (ZGAL's compiler), Node 24, npm
+# and curl, which downloads the wasi-sdk release that the PPU's zgal pins (as for ./build-zgal) into
+# that checkout's .cache/ the first time. jq reads the list of games.
 set -euo pipefail
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )

@@ -59,20 +59,26 @@ runs:
         key: ${{ steps.splat-cache-key.outputs.key }}
 
     - name: Key ZGAL's wasi-sdk cache
-      # ./build-zgal builds ZGAL's runtime's image decoder with wasi-sdk, which ZGAL's make downloads
-      # into external/zgal/.cache/ the first time; keyed by the version ZGAL pins, so it downloads
-      # again only when that changes. (The PPU's and the splat viewer's zgal pins don't build
-      # the decoder yet; when one does, its .cache/ belongs here too.)
+      # ./build-zgal and ./build-ppu build ZGAL's runtime's image decoder with wasi-sdk, which ZGAL's
+      # make downloads into its checkout's .cache/ the first time: external/zgal's and the PPU's
+      # own zgal submodule's. Keyed by the versions the two pin, so they download again only when
+      # one changes. (The splat viewer's zgal pin doesn't build the decoder yet; when it does, its
+      # .cache/ belongs here too.)
       id: wasi-sdk-cache-key
       shell: bash
       run: |
+        ppu_zgal=external/vk_ppu/external/zgal
         version=$(sh external/zgal/.github/actions/setup-zgal/wasi-sdk.sh version)
-        echo "key=wasi-sdk-${RUNNER_OS}-${RUNNER_ARCH}-${version}" >> "${GITHUB_OUTPUT}"
+        ppu_version=$(sh "${ppu_zgal}/.github/actions/setup-zgal/wasi-sdk.sh" version)
+        echo "key=wasi-sdk-${RUNNER_OS}-${RUNNER_ARCH}-${version}-ppu-${ppu_version}" >> "${GITHUB_OUTPUT}"
         echo "dir=external/zgal/.cache/wasi-sdk-${version}" >> "${GITHUB_OUTPUT}"
+        echo "ppu_dir=${ppu_zgal}/.cache/wasi-sdk-${ppu_version}" >> "${GITHUB_OUTPUT}"
     - name: Restore ZGAL's wasi-sdk cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ steps.wasi-sdk-cache-key.outputs.dir }}
+        path: |
+          ${{ steps.wasi-sdk-cache-key.outputs.dir }}
+          ${{ steps.wasi-sdk-cache-key.outputs.ppu_dir }}
         key: ${{ steps.wasi-sdk-cache-key.outputs.key }}
 
     - name: Key the wasm-bindgen cache
