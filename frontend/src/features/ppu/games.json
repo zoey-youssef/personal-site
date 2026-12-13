@@ -15,7 +15,7 @@
 		"games": [
 			{ "id": "truxton_fortress", "title": "Truxton: Fortress", "playOnClick": false, "flashes": false },
 			{ "id": "truxton_base", "title": "Truxton: Base", "playOnClick": false, "flashes": false },
-			{ "id": "truxton_lightning", "title": "Truxton: Lightning", "playOnClick": false, "flashes": false }
+			{ "id": "truxton_lightning", "title": "Truxton: Lightning", "playOnClick": true, "flashes": true }
 		]
 	},
 	{
