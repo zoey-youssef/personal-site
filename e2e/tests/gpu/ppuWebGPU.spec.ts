@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures';
 import { collectErrors, colorCount } from '../pageChecks';
-import { GAMES, showGame } from '../ppuGames';
+import { flashingSwitch, GAMES, showGame } from '../ppuGames';
 import { WEBGPU_LAUNCH_OPTIONS } from './webgpu';
 
 test.use({ launchOptions: WEBGPU_LAUNCH_OPTIONS });
@@ -13,6 +13,7 @@ test('runs every game in the page', async ({ page }) => {
     await page.goto('/projects/vkPPU');
 
     await expect(page.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', 'https://github.com/zoey-youssef/vk_ppu');
+    await flashingSwitch(page).check();
     for (const listed of GAMES) {
         const game = (await showGame(page, listed)).contentFrame();
         await expect(game.locator('html')).toHaveAttribute('data-zgal', 'running', { timeout: 15_000 });
@@ -30,7 +31,7 @@ test('shows the whole picture on phones, shrunk if it is wider than the frame', 
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto('/projects/vkPPU');
-
+    await flashingSwitch(page).check();
     for (const listed of GAMES) {
         const frame = await showGame(page, listed);
         const game = frame.contentFrame();

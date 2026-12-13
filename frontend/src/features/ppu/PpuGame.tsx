@@ -1,15 +1,12 @@
-import React, { useId, useState } from 'react';
-import { Button } from 'react-bootstrap';
+import React from 'react';
 import ZgalFrame, { hasWebGPU } from '../zgal/ZgalFrame';
 
 export interface Game {
 	// Its name in the PPU's build, and its directory in the backend's assets
 	id: string,
 	title: string,
-	// Whether it shows a still until the visitor plays it, rather than playing as the page opens
-	playOnClick: boolean,
-	// Whether it flashes fast enough to warn visitors of (WCAG 2.3.1 allows 3 flashes a second over a
-	// large area); such a game should wait for a click
+	// Whether it flashes faster than is safe for people sensitive to flashing light (WCAG 2.3.1 allows
+	// 3 flashes a second over a large area); it then runs only once the visitor turns flashing on
 	flashes: boolean,
 }
 
@@ -21,13 +18,15 @@ interface Props {
 	// Its console's picture, in pixels
 	width: number,
 	height: number,
+	// Whether the visitor lets games that flash run
+	allowFlashing: boolean,
 }
 
-// A game in a frame of its page, or a still of it in browsers without WebGPU
-function PpuGame({ game, width, height }: Props) {
+// A game in a frame of its page, or a still of it in browsers without WebGPU and while it's hidden
+// for its flashing
+function PpuGame({ game, width, height, allowFlashing }: Props) {
 	const webGPU = hasWebGPU();
-	const warningId = useId();
-	const [playing, setPlaying] = useState(!game.playOnClick);
+	const hidden = game.flashes && !allowFlashing;
 	// The frame holds the picture at twice its size, and the game picks the largest whole scale
 	// that fits, so its pixels stay square on narrow screens too (but for a screen narrower than the
 	// picture, which shrinks it)
@@ -42,23 +41,10 @@ function PpuGame({ game, width, height }: Props) {
 	return (
 		<div className="mb-4" style={{ width: '100%', maxWidth }}>
 			<h4>{game.title}</h4>
-			{webGPU && playing
+			{webGPU && !hidden
 				? <ZgalFrame src={gamePage(game.id)} title={game.title} style={style} scaling="whole-multiples" pictureWidth={width} />
 				: <img src={gameScreenshot(game.id)} alt={game.title} className="rounded-3" style={{ ...style, imageRendering: 'pixelated' }} />}
-			{webGPU && (game.playOnClick || game.flashes) && (
-				<div className="d-flex align-items-center gap-3 mt-2">
-					{game.playOnClick && (
-						<Button
-							aria-label={`${playing ? 'Stop' : 'Play'} ${game.title}`}
-							aria-describedby={game.flashes ? warningId : undefined}
-							onClick={() => setPlaying(!playing)}
-						>
-							{playing ? 'Stop' : 'Play'}
-						</Button>
-					)}
-					{game.flashes && <span id={warningId}>Warning: flashes rapidly</span>}
-				</div>
-			)}
+			{webGPU && hidden && <p className="text-muted mt-2 mb-0">Hidden: flashes rapidly</p>}
 		</div>
 	);
 }

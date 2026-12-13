@@ -11,11 +11,13 @@ export function gameFrame(page: Page, title: string) {
     return page.locator(`iframe[title="${title}"]`);
 }
 
-// Scrolls to a game, playing it first if it waits for a click, and returns its frame
-export async function showGame(page: Page, { title, playOnClick }: (typeof GAMES)[number]) {
-    if (playOnClick) {
-        await page.getByRole('button', { name: `Play ${title}`, exact: true }).click();
-    }
+// The switch that lets the games that flash run; it's off until the visitor turns it on
+export function flashingSwitch(page: Page) {
+    return page.getByRole('switch', { name: 'Show scenes with rapid flashing' });
+}
+
+// Scrolls to a game and returns its frame
+export async function showGame(page: Page, { title }: (typeof GAMES)[number]) {
     const frame = gameFrame(page, title);
     await frame.scrollIntoViewIfNeeded();
     return frame;

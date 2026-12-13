@@ -1,8 +1,9 @@
-import React from 'react';
-import { Alert, Container } from 'react-bootstrap';
+import React, { useState } from 'react';
+import { Alert, Container, Form } from 'react-bootstrap';
 import ButtonLink from '../ButtonLink';
 import { hasWebGPU } from '../zgal/ZgalFrame';
 import PpuGame, { Game } from './PpuGame';
+import { storeAllowFlashing, storedAllowFlashing } from './flashingChoice';
 // The consoles and their games, which ./build-ppu builds into the backend's assets and the
 // end-to-end tests check, from this list too
 import GAMES_BY_CONSOLE from './games.json';
@@ -21,6 +22,12 @@ interface Console {
 export const CONSOLES: Console[] = GAMES_BY_CONSOLE;
 
 function PpuPage() {
+	const [allowFlashing, setAllowFlashing] = useState(storedAllowFlashing);
+	const chooseFlashing = (event: React.ChangeEvent<HTMLInputElement>) => {
+		setAllowFlashing(event.target.checked);
+		storeAllowFlashing(event.target.checked);
+	};
+
 	return (
 		<Container className="ppu-page">
 			<div className="ppu-intro">
@@ -35,7 +42,22 @@ function PpuPage() {
 					apps, which compiles them to Vulkan and, for this page, to WebGPU.
 				</p>
 				<ButtonLink variant="primary" href={GITHUB_URL} className="mb-4">View on GitHub</ButtonLink>
-				{!hasWebGPU() && (
+				{hasWebGPU() ? (
+					<div className="mb-4">
+						<Form.Check
+							type="switch"
+							id="allow-flashing"
+							role="switch"
+							label="Show scenes with rapid flashing"
+							aria-describedby="allow-flashing-note"
+							checked={allowFlashing}
+							onChange={chooseFlashing}
+						/>
+						<Form.Text id="allow-flashing-note">
+							Rapid flashing can affect people who are sensitive to flashing light.
+						</Form.Text>
+					</div>
+				) : (
 					<Alert variant="warning">
 						These games need a browser that supports WebGPU, so below is a frame from each.
 					</Alert>
@@ -47,7 +69,9 @@ function PpuPage() {
 					{/* As many as fit side by side at twice their size, so none drops to a smaller scale,
 					    with each row centred */}
 					<div className="d-flex flex-wrap justify-content-center column-gap-3">
-						{games.map(game => <PpuGame key={game.id} game={game} width={width} height={height} />)}
+						{games.map(game => (
+							<PpuGame key={game.id} game={game} width={width} height={height} allowFlashing={allowFlashing} />
+						))}
 					</div>
 				</section>
 			))}

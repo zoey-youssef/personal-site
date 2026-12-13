@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { withoutWebGPUAdapter } from './pageChecks';
 
-import { CONSOLES, GAMES, showGame } from './ppuGames';
+import { CONSOLES, flashingSwitch, gameFrame, GAMES, showGame } from './ppuGames';
 
 const BUILT_GAMES = resolve(__dirname, '../../graphql-server/assets/ppu');
 
@@ -39,11 +39,47 @@ test('says so when a game can\'t get a WebGPU adapter', async ({ page }) => {
     test.setTimeout(90_000);
     await withoutWebGPUAdapter(page);
     await page.goto('/projects/vkPPU');
+    await flashingSwitch(page).check();
 
     for (const game of GAMES) {
         await showGame(page, game);
         await expect(page.getByRole('alert').filter({ hasText: `${game.title} couldn't run in this browser.` })).toBeVisible({ timeout: 15_000 });
     }
+});
+
+test('loads the games that flash only once they are turned on, and remembers the choice', async ({ page }) => {
+    // The games' frames load without running, which the switch doesn't depend on
+    await withoutWebGPUAdapter(page);
+    const flashing = GAMES.filter(game => game.flashes);
+    const requested: string[] = [];
+    page.on('request', request => requested.push(new URL(request.url()).pathname));
+    const loaded = () => flashing.filter(({ id }) => requested.includes(`/assets/ppu/${id}/${id}.zgal.html`));
+    await page.goto('/projects/vkPPU');
+
+    await expect(flashingSwitch(page)).not.toBeChecked();
+    // Scrolled past, as the frames load lazily
+    for (const game of GAMES) {
+        if (game.flashes) {
+            await page.getByAltText(game.title).scrollIntoViewIfNeeded();
+            await expect(gameFrame(page, game.title)).toHaveCount(0);
+        } else {
+            await showGame(page, game);
+            await expect(page.getByRole('alert').filter({ hasText: game.title })).toBeVisible({ timeout: 15_000 });
+        }
+    }
+    await expect(page.getByText('Hidden: flashes rapidly')).toHaveCount(flashing.length);
+    expect(loaded()).toEqual([]);
+
+    await flashingSwitch(page).check();
+    await expect(page.getByText('Hidden: flashes rapidly')).toHaveCount(0);
+    for (const game of flashing) {
+        await showGame(page, game);
+    }
+    await expect.poll(loaded).toEqual(flashing);
+
+    await page.reload();
+    await expect(flashingSwitch(page)).toBeChecked();
+    await expect(page.locator('iframe')).toHaveCount(GAMES.length);
 });
 
 test('shows screenshots in browsers without WebGPU', { tag: '@firefox' }, async ({ page }) => {

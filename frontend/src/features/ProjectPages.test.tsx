@@ -211,7 +211,17 @@ function setWebGPU(available: boolean) {
 }
 
 describe('PpuPage', () => {
+    const PPU_GAMES = CONSOLES.flatMap(listed => listed.games);
+    const FLASHING = PPU_GAMES.filter(game => game.flashes);
+    const flashingSwitch = () => screen.getByRole('switch', { name: 'Show scenes with rapid flashing' });
+    const frames = (container: HTMLElement) =>
+        [...container.querySelectorAll('iframe')].map(frame => [frame.title, frame.getAttribute('src')]);
+    const listedFrames = (games: typeof PPU_GAMES) =>
+        games.map(({ id, title }) => [title, `/assets/ppu/${id}/${id}.zgal.html`]);
+
     afterEach(() => {
+        vi.restoreAllMocks();
+        window.localStorage.clear();
         setWebGPU(false);
     });
 
@@ -234,58 +244,67 @@ describe('PpuPage', () => {
         }
     });
 
-    it('shows every listed game, playing unless it waits for a click', () => {
+    it('runs every listed game but the ones that flash, which stay stills until turned on', async () => {
         setWebGPU(true);
         const { container } = render(<PpuPage />);
 
-        const games = CONSOLES.flatMap(listed => listed.games);
-        const playing = games.filter(game => !game.playOnClick);
-        const waiting = games.filter(game => game.playOnClick);
-        expect([...container.querySelectorAll('iframe')].map(frame => [frame.title, frame.getAttribute('src')]))
-            .toEqual(playing.map(({ id, title }) => [title, `/assets/ppu/${id}/${id}.zgal.html`]));
+        expect(FLASHING).not.toEqual([]);
+        expect(flashingSwitch()).not.toBeChecked();
+        expect(flashingSwitch()).toHaveAccessibleDescription(/sensitive to flashing light/);
+        expect(frames(container)).toEqual(listedFrames(PPU_GAMES.filter(game => !game.flashes)));
         expect([...container.querySelectorAll('img')].map(still => [still.alt, still.getAttribute('src')]))
-            .toEqual(waiting.map(({ id, title }) => [title, `/assets/ppu/${id}/screenshot.png`]));
+            .toEqual(FLASHING.map(({ id, title }) => [title, `/assets/ppu/${id}/screenshot.png`]));
+        expect(screen.getAllByText('Hidden: flashes rapidly')).toHaveLength(FLASHING.length);
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+        await userEvent.click(flashingSwitch());
+        expect(flashingSwitch()).toBeChecked();
+        expect(frames(container)).toEqual(listedFrames(PPU_GAMES));
+        expect(container.querySelector('img')).toBeNull();
+        expect(screen.queryByText('Hidden: flashes rapidly')).not.toBeInTheDocument();
+
+        await userEvent.click(flashingSwitch());
+        expect(frames(container)).toEqual(listedFrames(PPU_GAMES.filter(game => !game.flashes)));
+    });
+
+    it('remembers whether to run the games that flash', async () => {
+        setWebGPU(true);
+        const first = render(<PpuPage />);
+        await userEvent.click(flashingSwitch());
+        first.unmount();
+
+        const second = render(<PpuPage />);
+        expect(flashingSwitch()).toBeChecked();
+        expect(frames(second.container)).toEqual(listedFrames(PPU_GAMES));
+        await userEvent.click(flashingSwitch());
+        second.unmount();
+
+        render(<PpuPage />);
+        expect(flashingSwitch()).not.toBeChecked();
+    });
+
+    it('keeps the games that flash off, but still switchable, when storage is unavailable', async () => {
+        setWebGPU(true);
+        const blocked = () => {
+            throw new DOMException('blocked', 'SecurityError');
+        };
+        vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+        const { container } = render(<PpuPage />);
+
+        expect(flashingSwitch()).not.toBeChecked();
+        await userEvent.click(flashingSwitch());
+        expect(flashingSwitch()).toBeChecked();
+        expect(frames(container)).toEqual(listedFrames(PPU_GAMES));
     });
 
     it('sizes each frame for its console\'s picture', () => {
         setWebGPU(true);
-        render(<PpuGame game={{ id: 'a', title: 'A', playOnClick: false, flashes: false }} width={320} height={224} />);
+        render(<PpuGame game={{ id: 'a', title: 'A', flashes: false }} width={320} height={224} allowFlashing={false} />);
 
         const frame = screen.getByTitle('A');
         expect(frame.style.aspectRatio).toBe('320 / 224');
         expect(frame.parentElement!.style.maxWidth).toBe('640px');
-    });
-
-    it('plays a game that waits for a click when asked, and stops it', async () => {
-        setWebGPU(true);
-        render(<PpuGame game={{ id: 'a', title: 'A', playOnClick: true, flashes: false }} width={320} height={224} />);
-        expect(screen.queryByTitle('A')).not.toBeInTheDocument();
-        expect(screen.getByAltText('A')).toHaveAttribute('src', '/assets/ppu/a/screenshot.png');
-
-        await userEvent.click(screen.getByRole('button', { name: 'Play A' }));
-        expect(screen.getByTitle('A')).toHaveAttribute('src', '/assets/ppu/a/a.zgal.html');
-        expect(screen.queryByAltText('A')).not.toBeInTheDocument();
-
-        await userEvent.click(screen.getByRole('button', { name: 'Stop A' }));
-        expect(screen.queryByTitle('A')).not.toBeInTheDocument();
-        expect(screen.getByAltText('A')).toBeInTheDocument();
-    });
-
-    it('warns of a game that flashes beside its play button, before and while it plays', async () => {
-        setWebGPU(true);
-        render(<PpuGame game={{ id: 'a', title: 'A', playOnClick: true, flashes: true }} width={320} height={224} />);
-
-        expect(screen.getByRole('button', { name: 'Play A' })).toHaveAccessibleDescription('Warning: flashes rapidly');
-        await userEvent.click(screen.getByRole('button', { name: 'Play A' }));
-        expect(screen.getByText('Warning: flashes rapidly')).toBeInTheDocument();
-    });
-
-    it('offers no play button without WebGPU', () => {
-        render(<PpuGame game={{ id: 'a', title: 'A', playOnClick: true, flashes: false }} width={320} height={224} />);
-
-        expect(screen.getByAltText('A')).toBeInTheDocument();
-        expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
     it('shows a frame from each game when the browser has no WebGPU', () => {
@@ -294,14 +313,17 @@ describe('PpuPage', () => {
 
         expect(screen.getByRole('alert')).toHaveTextContent('These games need a browser that supports WebGPU');
         expect(container.querySelector('iframe')).toBeNull();
-        for (const { id, title } of CONSOLES.flatMap(listed => listed.games)) {
+        // Nothing runs, so there is nothing to turn on
+        expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+        expect(screen.queryByText('Hidden: flashes rapidly')).not.toBeInTheDocument();
+        for (const { id, title } of PPU_GAMES) {
             expect(screen.getByAltText(title)).toHaveAttribute('src', `/assets/ppu/${id}/screenshot.png`);
         }
     });
 
     it('says so when a game fails to run', async () => {
         setWebGPU(true);
-        render(<PpuGame game={{ id: 'a', title: 'A', playOnClick: false, flashes: false }} width={256} height={240} />);
+        render(<PpuGame game={{ id: 'a', title: 'A', flashes: false }} width={256} height={240} allowFlashing={false} />);
         // jsdom doesn't load the game's page, so the frame gets a document standing in for it
         const frame = screen.getByTitle('A');
         const gameDocument = document.implementation.createHTMLDocument();
