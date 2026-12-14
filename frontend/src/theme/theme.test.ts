@@ -34,7 +34,8 @@ describe('initialTheme', () => {
     });
 
     it('defaults to dark when the browser has no color scheme query', () => {
-        expect(window.matchMedia).toBeUndefined();
+        vi.stubGlobal('matchMedia', undefined);
+
         expect(systemTheme()).toBe('dark');
     });
 });

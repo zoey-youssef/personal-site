@@ -218,6 +218,12 @@ describe('SeamCarverView', () => {
         expect(screen.getByRole('button', { name: 'Step' })).toBeEnabled();
     });
 
+    it('shows Play in a browser without matchMedia', () => {
+        vi.stubGlobal('matchMedia', undefined);
+        renderView();
+        expect(screen.getByRole('button', { name: 'Play' })).toBeEnabled();
+    });
+
     it('starts again from the input when the target changes, and asks for one when there is none', async () => {
         const { rerender } = renderView();
         await userEvent.click(screen.getByRole('button', { name: 'Step' }));

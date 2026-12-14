@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-// jsdom has no matchMedia; this stands in for the (prefers-color-scheme: dark) query
+// Stands in for the (prefers-color-scheme: dark) query, whose answer a test sets and changes
 export function stubColorScheme(initiallyDark: boolean) {
     let matches = initiallyDark;
     const listeners = new Set<(event: MediaQueryListEvent) => void>();

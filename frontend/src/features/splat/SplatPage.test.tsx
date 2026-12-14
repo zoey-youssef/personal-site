@@ -257,6 +257,16 @@ describe('SplatPage', () => {
 		expect(canvas()).toHaveFocus();
 	});
 
+	it('starts the viewer with the page in a browser without matchMedia', async () => {
+		vi.stubGlobal('matchMedia', undefined);
+		serveScene();
+		const { mounts, load } = fakeViewer();
+		render(<SplatPage load={load} />);
+
+		await waitFor(() => expect(mounts).toHaveLength(1));
+		expect(screen.queryByRole('button', { name: /View in 3D/ })).not.toBeInTheDocument();
+	});
+
 	it('shows the screenshot and an alert without WebGPU', async () => {
 		setWebGPU(false);
 		serveScene();
