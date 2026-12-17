@@ -13,7 +13,6 @@
 		"width": 320,
 		"height": 224,
 		"games": [
-			{ "id": "truxton_fortress", "title": "Truxton: Fortress", "flashes": false },
 			{ "id": "truxton_base", "title": "Truxton: Base", "flashes": false },
 			{ "id": "truxton_lightning", "title": "Truxton: Lightning", "flashes": true }
 		]
