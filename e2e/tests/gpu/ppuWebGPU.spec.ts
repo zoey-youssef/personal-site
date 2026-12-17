@@ -8,7 +8,7 @@ test.use({ launchOptions: WEBGPU_LAUNCH_OPTIONS });
 // Every game draws on SwiftShader, one after another while the earlier ones keep running, which can
 // take a loaded CI runner longer than the default 30 s
 test('runs every game in the page', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const errors = collectErrors(page);
     await page.goto('/projects/vkPPU');
 
@@ -28,7 +28,7 @@ test('runs every game in the page', async ({ page }) => {
 });
 
 test('shows the whole picture on phones, shrunk if it is wider than the frame', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto('/projects/vkPPU');
     await flashingSwitch(page).check();

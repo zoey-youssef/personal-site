@@ -55,7 +55,7 @@ export const projects = {
     vkPPU: {
         id: 'vkPPU',
         name: 'Vulkan Retro PPU',
-        description: 'Vulkan compute pipelines for rendering NES, Genesis and PC Engine games',
+        description: 'Vulkan compute pipelines for rendering NES, Super Nintendo, Genesis and PC Engine games',
         imagePath: '/assets/projectThumbnail/ppu.webp',
     },
     zgal: {

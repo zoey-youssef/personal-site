@@ -9,10 +9,21 @@
 		]
 	},
 	{
+		"console": "Super Nintendo",
+		"width": 256,
+		"height": 224,
+		"games": [
+			{ "id": "dkc_jungle", "title": "Donkey Kong Country", "flashes": false },
+			{ "id": "fzero_mute_city", "title": "F-Zero", "flashes": false }
+		]
+	},
+	{
 		"console": "Genesis",
 		"width": 320,
 		"height": 224,
 		"games": [
+			{ "id": "musha_floor", "title": "MUSHA", "flashes": true },
+			{ "id": "gleylancer_asteroids", "title": "Gley Lancer", "flashes": false },
 			{ "id": "truxton_base", "title": "Truxton: Base", "flashes": false },
 			{ "id": "truxton_lightning", "title": "Truxton: Lightning", "flashes": true }
 		]

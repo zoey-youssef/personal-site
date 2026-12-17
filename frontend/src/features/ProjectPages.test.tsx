@@ -236,7 +236,7 @@ describe('PpuPage', () => {
         render(<PpuPage />);
 
         expect(screen.getAllByRole('heading', { level: 3 }).map(heading => heading.textContent))
-            .toEqual(['NES', 'Genesis', 'PC Engine']);
+            .toEqual(['NES', 'Super Nintendo', 'Genesis', 'PC Engine']);
         for (const { console: name, games } of CONSOLES) {
             const section = within(screen.getByRole('region', { name }));
             expect(section.getAllByRole('heading', { level: 4 }).map(heading => heading.textContent))

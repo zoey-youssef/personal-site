@@ -34,10 +34,10 @@ function PpuPage() {
 				<h2>Vulkan Retro PPU</h2>
 				<p>
 					The NES draws its frames with a picture processing unit (PPU), which composes the screen
-					from 8 x 8 pixel tiles, palettes and sprites held in its own memory. The Genesis and the
-					PC Engine have video chips that work in a similar way, with more colors and sprites.
-					This project reimplements all three as compute shaders, rendering memory dumped from an
-					emulator into an image every frame.
+					from 8 x 8 pixel tiles, palettes and sprites held in its own memory. The Super Nintendo,
+					the Genesis and the PC Engine have video chips that work in a similar way, with more
+					colors and sprites. This project reimplements all four as compute shaders, rendering
+					memory dumped from an emulator into an image every frame.
 					The games are written in ZGAL, a language I made for declaring shaders, render graphs and
 					apps, which compiles them to Vulkan and, for this page, to WebGPU.
 				</p>
