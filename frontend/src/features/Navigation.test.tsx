@@ -12,6 +12,15 @@ describe('Navigation', () => {
         expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects');
     });
 
+    it('links to the research site after the projects, in the same tab', () => {
+        render(<Navigation />);
+
+        const research = screen.getByRole('link', { name: 'Research' });
+        expect(research).toHaveAttribute('href', 'https://zoey-youssef.github.io/research/');
+        expect(research).not.toHaveAttribute('target');
+        expect(screen.getByRole('link', { name: 'Projects' }).nextElementSibling).toBe(research);
+    });
+
     it('links to external profiles by name', () => {
         render(<Navigation />);
 

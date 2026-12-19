@@ -18,6 +18,7 @@ function Navigation() {
                 <Nav className="me-auto">
                     <Nav.Link href="/">Home</Nav.Link>
                     <Nav.Link href="/projects">Projects</Nav.Link>
+                    <Nav.Link href="https://zoey-youssef.github.io/research/">Research</Nav.Link>
                 </Nav>
             <div className="navbar-logos">
                 <Nav.Link href="https://github.com/zoey-youssef">
