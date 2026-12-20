@@ -57,4 +57,4 @@ zgal:
 splats:
   title: Gaussian Splatting
   description: A 3D Gaussian splatting trainer and real-time viewer written in ZGAL, running in the browser with WebGPU
-  thumbnail: /assets/projectThumbnail/splats.webp
+  thumbnail: /assets/projectThumbnail/splatsShelves.webp

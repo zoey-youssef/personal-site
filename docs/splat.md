@@ -26,3 +26,10 @@ Run `./build-splat` before the end-to-end tests, which refuse to start without `
 ## Swapping the scene
 
 Publish the new scene as a new release on vk_splats (a new tag rather than new assets on the old one, so older commits' locks still download what they name), then in one commit update `splat-scene.json` (the tag, each file's bytes and sha256, the splat count, SH degree, stream format version and the start view; the fixture and its `release` stay) and, if the scene needs a newer viewer (a new stream format version, say), bump `external/vk_splats` with it. `./build-splat` refuses a lock whose version the pinned viewer doesn't read, so the two can't drift apart.
+
+The project card's thumbnail (`graphql-server/assets/projectThumbnail/splatsShelves.webp`, tracked) shows the scene too, so replace it from the new `screenshot.webp`, under a new file name (browsers may reuse the old one for a day; `projects.yaml`, `SimpleProjectInfoRepositoryTest` and `mockGraphQL.ts` name it): a 16:10 crop at 800x500, WebP at quality 80 (`-crop 1152x720+0+0` keeps the left of a 1280x720 view):
+
+```
+magick graphql-server/assets/splat/screenshot.webp -crop 1152x720+0+0 +repage -resize 800x500 thumbnail.png
+cwebp -q 80 thumbnail.png -o graphql-server/assets/projectThumbnail/<name>.webp
+```

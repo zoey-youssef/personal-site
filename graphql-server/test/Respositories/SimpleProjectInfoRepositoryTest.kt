@@ -19,7 +19,7 @@ class SimpleProjectInfoRepositoryTest {
         ProjectInfo("Mobile 3D Avatars", "metaAvatars", "Mobile & AR rendering changes for Avatar Style Upgrade", "/assets/projectThumbnail/ava.webp"),
         ProjectInfo("Vulkan Retro PPU", "vkPPU", "Vulkan compute pipelines for rendering NES, Super Nintendo, Genesis and PC Engine games", "/assets/projectThumbnail/ppu.webp"),
         ProjectInfo("ZGAL", "zgal", "A language for GPU programs that compiles to Vulkan and WebGPU", "/assets/projectThumbnail/zgal.webp"),
-        ProjectInfo("Gaussian Splatting", "splats", "A 3D Gaussian splatting trainer and real-time viewer written in ZGAL, running in the browser with WebGPU", "/assets/projectThumbnail/splats.webp"),
+        ProjectInfo("Gaussian Splatting", "splats", "A 3D Gaussian splatting trainer and real-time viewer written in ZGAL, running in the browser with WebGPU", "/assets/projectThumbnail/splatsShelves.webp"),
         ProjectInfo("Sokoban AI", "sokoban", "A* and Q Learning implementations to solve the game Sokoban", "/assets/projectThumbnail/sokoban.webp"),
         ProjectInfo("Seam Carver", "seamCarver", "An algorithm for reshaping an image's aspect ratio", "/assets/projectThumbnail/seamCarver.webp"),
         ProjectInfo("FoundationDB-FS", "foundationDbFs", "A distributed file system built on top of FoundationDB", "/assets/projectThumbnail/fdb_arch_noalpha.webp"),

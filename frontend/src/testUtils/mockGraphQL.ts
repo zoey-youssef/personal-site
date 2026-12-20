@@ -68,7 +68,7 @@ export const projects = {
         id: 'splats',
         name: 'Gaussian Splatting',
         description: 'A 3D Gaussian splatting trainer and real-time viewer written in ZGAL, running in the browser with WebGPU',
-        imagePath: '/assets/projectThumbnail/splats.webp',
+        imagePath: '/assets/projectThumbnail/splatsShelves.webp',
     },
     sokoban: {
         id: 'sokoban',
