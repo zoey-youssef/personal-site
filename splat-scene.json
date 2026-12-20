@@ -1,22 +1,23 @@
 {
   "repository": "https://github.com/zoey-youssef/vk_splats",
-  "release": "scene-cs5330-7k-ms20-v1",
+  "release": "scene-shelves-1220-v1",
   "streamVersion": 1,
   "scene": {
-    "splats": 327505,
+    "splats": 468777,
     "shDegree": 3,
     "stream": {
       "name": "scene.stream",
-      "bytes": 26200832,
-      "sha256": "39a1f6868c0e8874abded78a047d66b051f5143cf2bfbe5ebbdd172750a9672a"
+      "bytes": 37502592,
+      "sha256": "2174be159983c5b58f2f8e85e656dc236a221134651c8f3f597f569235e6dd17"
     },
     "cameras": {
       "name": "cameras.bin",
-      "bytes": 5152,
-      "sha256": "342890c4f80987fe9f695ff493f79e6bb50c9bd9a7238a2699c939ee9a3d4411"
+      "bytes": 63392,
+      "sha256": "861bb704640966998b92156ddb696eff673ead1d6ab4f2ad3e590e63fa7fd7aa"
     }
   },
   "fixture": {
+    "release": "scene-cs5330-7k-ms20-v1",
     "splats": 2000,
     "shDegree": 3,
     "stream": {
@@ -31,7 +32,7 @@
     }
   },
   "view": {
-    "camera": 34,
+    "camera": 28,
     "size": "1280x720",
     "streamWords": 262144
   }

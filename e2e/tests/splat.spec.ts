@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { collectErrors, withoutWebGPUAdapter } from './pageChecks';
@@ -41,8 +42,13 @@ test('the backend serves the scene\'s description, the viewer\'s main, the scene
         const body = await request.get(file.path);
         expect(body.ok(), file.path).toBe(true);
         expect((await body.body()).length, file.path).toBe(file.bytes);
+        // Browsers may reuse a file for a day, so another scene's files must have other URLs
+        expect(file.path).toContain(file.sha256.slice(0, 12));
     }
-    expect((await request.get(scene.screenshot)).headers()['content-type']).toBe('image/webp');
+    const screenshot = await request.get(scene.screenshot);
+    expect(screenshot.headers()['content-type']).toBe('image/webp');
+    const sha256 = createHash('sha256').update(await screenshot.body()).digest('hex');
+    expect(scene.screenshot).toContain(sha256.slice(0, 12));
 });
 
 test('shows the controls, and the screenshot in browsers without WebGPU', { tag: '@firefox' }, async ({ page }) => {

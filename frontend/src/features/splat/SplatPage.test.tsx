@@ -9,18 +9,18 @@ import type { MountOptions, ZgalLoader, ZgalProgramModule } from '../zgal/zgalMo
 const SCENE: SceneInfo = {
 	viewer: '/assets/splat/viewer/splat_view.zgal.main.js',
 	screenshot: '/assets/splat/screenshot.webp',
-	stream: { path: '/assets/splat/scene/scene.stream', bytes: 26200832, sha256: 'a'.repeat(64) },
-	cameras: { path: '/assets/splat/scene/cameras.bin', bytes: 5152, sha256: 'b'.repeat(64) },
-	bytes: 26205984,
-	splats: 327505,
+	stream: { path: '/assets/splat/scene/scene.stream', bytes: 37502592, sha256: 'a'.repeat(64) },
+	cameras: { path: '/assets/splat/scene/cameras.bin', bytes: 63392, sha256: 'b'.repeat(64) },
+	bytes: 37565984,
+	splats: 468777,
 	shDegree: 3,
 	streamVersion: 1,
 	size: '1280x720',
 	args: ['/assets/splat/scene/scene.stream', '--cameras', '/assets/splat/scene/cameras.bin',
-		'--camera', '34', '--size', '1280x720', '--stream-words', '262144'],
+		'--camera', '28', '--size', '1280x720', '--stream-words', '262144'],
 	release: {
-		tag: 'scene-cs5330-7k-ms20-v1',
-		url: 'https://github.com/zoey-youssef/vk_splats/releases/tag/scene-cs5330-7k-ms20-v1',
+		tag: 'scene-shelves-1220-v1',
+		url: 'https://github.com/zoey-youssef/vk_splats/releases/tag/scene-shelves-1220-v1',
 	},
 	source: { repository: 'https://github.com/zoey-youssef/vk_splats', commit: 'c'.repeat(40), dirty: false },
 };
@@ -118,8 +118,8 @@ describe('SplatPage', () => {
 		expect(canvas.parentElement).toHaveClass('splat-view');
 		expect(canvas.parentElement!.style.aspectRatio).toBe('1280 / 720');
 
-		expect(screen.getByText(/327,505 splats/)).toBeInTheDocument();
-		expect(screen.getByText(/it's a 26 MB download/)).toBeInTheDocument();
+		expect(screen.getByText(/468,777 splats/)).toBeInTheDocument();
+		expect(screen.getByText(/it's a 38 MB download/)).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', GITHUB_URL);
 		expect(screen.getByRole('link', { name: 'About ZGAL' })).toHaveAttribute('href', ZGAL_PAGE);
 		expect(screen.getByRole('link', { name: `Viewer built from ${'c'.repeat(7)}` }))
@@ -154,7 +154,7 @@ describe('SplatPage', () => {
 		// A wrong size from the response: scene.json's total counts, not the responses' sizes
 		act(() => onProgress!(SCENE.stream.path, SCENE.stream.bytes / 2, SCENE.stream.bytes * 2));
 		expect(progressBar()).toHaveAttribute('aria-valuenow', '50');
-		expect(progressBar()).toHaveAccessibleName('Loading the scene: 50% of 26 MB');
+		expect(progressBar()).toHaveAccessibleName('Loading the scene: 50% of 38 MB');
 
 		act(() => onProgress!(SCENE.stream.path, SCENE.stream.bytes, null));
 		expect(progressBar()).not.toBeInTheDocument();
@@ -244,7 +244,7 @@ describe('SplatPage', () => {
 		const { mounts, load } = fakeViewer();
 		render(<SplatPage load={load} />);
 
-		const start = await screen.findByRole('button', { name: 'View in 3D (26 MB)' });
+		const start = await screen.findByRole('button', { name: 'View in 3D (38 MB)' });
 		expect(screen.getByRole('img', { name: SCREENSHOT }))
 			.toHaveAttribute('src', SCENE.screenshot);
 		expect(load).not.toHaveBeenCalled();
@@ -309,7 +309,7 @@ describe('scene', () => {
 		expect(parseSize('1280x720')).toEqual({ width: 1280, height: 720 });
 		expect(parseSize('0x720')).toBeNull();
 		expect(parseSize('1280x720x1')).toBeNull();
-		expect(megabytes(26205984)).toBe('26 MB');
+		expect(megabytes(37565984)).toBe('38 MB');
 		expect(megabytes(472432)).toBe('1 MB');
 	});
 });

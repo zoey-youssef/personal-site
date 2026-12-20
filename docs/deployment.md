@@ -9,7 +9,7 @@ Pushing to `master` deploys the site, once CI passes (see [Continuous deployment
 
 ## The bundle
 
-`./bundle` builds the frontend, the PPU's games, ZGAL's examples, the splat viewer with its scene, the seam carver's web engines and the backend, and zips them with `server-restart`, `server-deploy` and `Caddyfile`, laid out as they go in the server's home directory. Of `graphql-server/assets` only the files git tracks ship, besides the PPU's, ZGAL's, the splat viewer's and the seam carver's builds (`assets/splat`, about 26 MB, nearly all of it the scene's stream), so untracked local files don't. ZGAL's build includes `source.json`, and the splat viewer's `scene.json`, which record the commit their sources were copied from; check that both say `"dirty": false` before shipping a bundle built locally. The zip's `MANIFEST` lists every file in it.
+`./bundle` builds the frontend, the PPU's games, ZGAL's examples, the splat viewer with its scene, the seam carver's web engines and the backend, and zips them with `server-restart`, `server-deploy` and `Caddyfile`, laid out as they go in the server's home directory. Of `graphql-server/assets` only the files git tracks ship, besides the PPU's, ZGAL's, the splat viewer's and the seam carver's builds (`assets/splat`, nearly all of it the scene's stream, whose size `splat-scene.json` gives), so untracked local files don't. ZGAL's build includes `source.json`, and the splat viewer's `scene.json`, which record the commit their sources were copied from; check that both say `"dirty": false` before shipping a bundle built locally. The zip's `MANIFEST` lists every file in it.
 
 ## Shipping it
 

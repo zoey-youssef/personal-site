@@ -4,7 +4,8 @@
 #
 #   viewer/          splat_view's page, its scripts and the ZGAL runtime; the site imports
 #                    viewer/splat_view.zgal.main.js and mounts it in a canvas
-#   scene/           the scene's stream (scene.stream) and its cameras (cameras.bin)
+#   scene/<id>/      the scene's stream (scene.stream) and its cameras (cameras.bin); <id> is the
+#                    start of each one's sha256, so another scene has other URLs
 #   screenshot.webp  what the viewer draws at the start view, for browsers without WebGPU
 #   scene.json       what the page needs: the paths, sizes, the viewer's command line, the source
 #
@@ -13,7 +14,8 @@
 #
 #   ./build-splat [vk_splats checkout]    defaults to the external/vk_splats submodule
 #
-# The scene's files are a release's assets on vk_splats, downloaded once into
+# The scene's files are a release's assets on vk_splats (.release in the lock), the fixture's those
+# of a release of its own (.fixture.release), downloaded once into
 # ${SPLAT_CACHE_DIR}/<sha256> (by default ${XDG_CACHE_HOME:-~/.cache}/personal-site/splat; CI's
 # setup-build sets it to the directory it caches) and checked against the lock's sha256s and sizes. A stream whose header isn't the lock's (magic, format version, splats, SH degree), or a
 # checkout whose stream format version isn't the lock's, is refused: a viewer refuses a stream of
@@ -35,7 +37,7 @@ URL_BASE=/assets/splat
 # The headless runs that draw the screenshot, until one reports the whole stream loaded: few frames
 # first, then enough for a fast GPU. A frame takes what has arrived, at most --stream-words; Node
 # reads the file in chunks of its own pace, so a slow GPU (lavapipe in CI: ~0.3 s a frame) has the
-# 26 MB scene in 3 frames, while an M4 (~10 ms a frame) takes about 280. Every frame after loading
+# scene in a few frames, while an M4 (~10 ms a frame) can take hundreds. Every frame after loading
 # draws the scene again, which on lavapipe made 480 frames cost over 2 minutes.
 CAPTURE_FRAMES=(32 480)
 # The run's --stream-words: splat_view's most (64 MiB), rather than the page's, so that a slow GPU
@@ -58,6 +60,7 @@ commit=$(git -C "${SPLAT_DIR}" rev-parse HEAD)
 lock() { jq -er "$1" "${LOCK}"; }
 repository=$(lock .repository)
 release=$(lock .release)
+fixture_release=$(lock .fixture.release)
 stream_version=$(lock .streamVersion)
 
 # The checkout's stream format version (lib/splat_stream.zgal's streamVersion), which its viewer
@@ -79,12 +82,12 @@ sha256() {
     fi
 }
 
-# Prints the cached path of the lock's file at <key> (e.g. .scene.stream), downloading it from the
-# release first unless the cache has it. Either way its size and sha256 must be the lock's.
-#   fetch <key>
+# Prints the cached path of the lock's file at <key> (e.g. .scene.stream), downloading it from
+# <release> first unless the cache has it. Either way its size and sha256 must be the lock's.
+#   fetch <key> <release>
 # It runs in $(...), where bash ignores set -e, so every step that can fail returns explicitly.
 fetch() {
-    local name sha bytes cached url
+    local name sha bytes cached url from=$2
     name=$(lock "$1.name") || return 1
     sha=$(lock "$1.sha256") || return 1
     bytes=$(lock "$1.bytes") || return 1
@@ -95,11 +98,11 @@ fetch() {
     cached=${CACHE_DIR}/${sha}
     if [ -f "${cached}" ]; then
         # A cached file is checked on every run too, in case it was changed since
-        check_file "${cached}" "${name} of ${release} in the cache (${cached})" "${bytes}" "${sha}" \
+        check_file "${cached}" "${name} of ${from} in the cache (${cached})" "${bytes}" "${sha}" \
             || { rm -f "${cached}"; echo "Removed it from the cache" >&2; return 1; }
     else
-        url=${repository}/releases/download/${release}/${name}
-        echo "Downloading ${name} of ${release}" >&2
+        url=${repository}/releases/download/${from}/${name}
+        echo "Downloading ${name} of ${from}" >&2
         # Into a temporary file beside it, renamed only once checked, so the cache only holds whole,
         # locked files
         mkdir -p "${CACHE_DIR}" || return 1
@@ -142,10 +145,10 @@ check_header() {
     fi
 }
 
-scene_stream=$(fetch .scene.stream)
-scene_cameras=$(fetch .scene.cameras)
-fixture_stream=$(fetch .fixture.stream)
-fixture_cameras=$(fetch .fixture.cameras)
+scene_stream=$(fetch .scene.stream "${release}")
+scene_cameras=$(fetch .scene.cameras "${release}")
+fixture_stream=$(fetch .fixture.stream "${fixture_release}")
+fixture_cameras=$(fetch .fixture.cameras "${fixture_release}")
 check_header "${scene_stream}" .scene
 check_header "${fixture_stream}" .fixture
 
@@ -174,10 +177,15 @@ for wasm in "${built}"/*.wasm; do
     fi
 done
 
-# The scene, as the release names its files
-mkdir -p "${OUT_DIR}/scene" "${FIXTURE_DIR}"
-cp "${scene_stream}" "${OUT_DIR}/scene/$(lock .scene.stream.name)"
-cp "${scene_cameras}" "${OUT_DIR}/scene/$(lock .scene.cameras.name)"
+# The scene, as the release names its files, in a directory named for their contents: browsers may
+# reuse an asset for a day (Application.kt's cachingOptions), so files of two scenes at the same URL
+# could be mixed, or the old scene shown on the new one's page
+stream_sha=$(lock .scene.stream.sha256)
+cameras_sha=$(lock .scene.cameras.sha256)
+scene_dir=scene/${stream_sha:0:12}-${cameras_sha:0:12}
+mkdir -p "${OUT_DIR}/${scene_dir}" "${FIXTURE_DIR}"
+cp "${scene_stream}" "${OUT_DIR}/${scene_dir}/$(lock .scene.stream.name)"
+cp "${scene_cameras}" "${OUT_DIR}/${scene_dir}/$(lock .scene.cameras.name)"
 cp "${fixture_stream}" "${FIXTURE_DIR}/$(lock .fixture.stream.name)"
 cp "${fixture_cameras}" "${FIXTURE_DIR}/$(lock .fixture.cameras.name)"
 
@@ -200,6 +208,8 @@ if [ "${loaded}" != true ]; then
     exit 1
 fi
 cwebp -quiet -q 80 "${capture}/screenshot.png" -o "${OUT_DIR}/screenshot.webp"
+# Its URL carries its sha256 too, as a query, which the backend ignores
+screenshot_sha=$(sha256 "${OUT_DIR}/screenshot.webp")
 
 # Which commit the viewer comes from, and whether GitHub may not have it there (dirty), as
 # ./build-zgal decides for its source.json: the checkout has changes (untracked files included),
@@ -221,14 +231,15 @@ source_repository=$(git -C "${SCRIPT_DIR}" config --file .gitmodules submodule.e
 # scene's files with their sizes (the progress bar's total, whatever the response's headers say),
 # the viewer's command line (root-absolute paths, which ZGAL's mount resolves against the page's
 # origin), the release and the viewer's source
-stream_path=${URL_BASE}/scene/$(lock .scene.stream.name)
-cameras_path=${URL_BASE}/scene/$(lock .scene.cameras.name)
-jq -n --arg base "${URL_BASE}" --arg stream "${stream_path}" --arg cameras "${cameras_path}" \
+stream_path=${URL_BASE}/${scene_dir}/$(lock .scene.stream.name)
+cameras_path=${URL_BASE}/${scene_dir}/$(lock .scene.cameras.name)
+jq -n --arg base "${URL_BASE}" --arg screenshot "${URL_BASE}/screenshot.webp?v=${screenshot_sha:0:12}" \
+    --arg stream "${stream_path}" --arg cameras "${cameras_path}" \
     --arg source "${source_repository}" --arg commit "${commit}" --argjson dirty "${dirty}" --slurpfile lock "${LOCK}" '
     $lock[0] as $l
     | {
         viewer: "\($base)/viewer/splat_view.zgal.main.js",
-        screenshot: "\($base)/screenshot.webp",
+        screenshot: $screenshot,
         stream: {path: $stream, bytes: $l.scene.stream.bytes, sha256: $l.scene.stream.sha256},
         cameras: {path: $cameras, bytes: $l.scene.cameras.bytes, sha256: $l.scene.cameras.sha256},
         bytes: ($l.scene.stream.bytes + $l.scene.cameras.bytes),

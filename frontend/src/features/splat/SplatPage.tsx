@@ -227,9 +227,10 @@ function SplatPage({ load }: Props) {
 				so the view fills in as it downloads.
 			</p>
 			<p>
-				The scene is {loaded ? scene.splats.toLocaleString('en-US') : 'about 330,000'} splats,
-				trained for 7,000 iterations on 40 of the 46 photos of a capture from my computer vision
-				class (CS 5330); it reaches 20.41 dB PSNR on the other six, held out from training.
+				The scene is {loaded ? scene.splats.toLocaleString('en-US') : 'about 470,000'} splats,
+				showing the shelves of a retro game collection and a TV stand. I filmed them on a phone and
+				trained the scene with vk_splats, for 30,000 iterations on 501 frames of the video; it
+				reaches 24.39 dB PSNR on 65 other frames, held out from training.
 				{loaded && ` Streamed in a compact format, it's a ${megabytes(scene.bytes)} download.`}
 			</p>
 			<ButtonToolbar className="mb-4">

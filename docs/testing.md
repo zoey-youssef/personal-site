@@ -58,7 +58,7 @@ End-to-end tests:
 - `page.emulateMedia({ colorScheme })` flips the site's theme live when no stored choice exists.
 - Nav links are full page loads. To leave a page in-app (to test what unmounting does), push a route with `history.pushState` and dispatch a `popstate` event (`splatWebGPU.spec.ts`).
 - Playwright and CDP don't reliably report an aborted streaming fetch: serve the stream from a local http server and watch for its `close` before `end` (`splatWebGPU.spec.ts`'s `StreamServer`).
-- The splat fixture's `cameras.bin` has 25 cameras, fewer than the lock's start camera (34).
+- The splat fixture's `cameras.bin` has 25 cameras, fewer than the lock's start camera (28).
 - For a temporary spec that draws, use the Chromium switches in `e2e/tests/gpu/webgpu.ts` (SwiftShader, the same on CI and a Mac). To drive the live site, run a plain Playwright script from inside `e2e/`. Real WebGPU in headless Chromium on a Mac takes `--enable-unsafe-webgpu --enable-gpu` (Metal).
 - Take UI screenshots of the viewport from the top: a full-page shot after scrolling draws the sticky navbar at the scroll offset.
 - There is no 404 page: the fallbacks are `*` routes, so an unrouted `/projects/<id>` renders the projects list.

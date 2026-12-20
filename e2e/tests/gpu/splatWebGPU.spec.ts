@@ -11,7 +11,6 @@ test.use({ launchOptions: WEBGPU_LAUNCH_OPTIONS });
 
 const PAGE = '/projects/splats';
 const SCENE_URL = '/assets/splat/scene.json';
-const SCREENSHOT_URL = '/assets/splat/screenshot.webp';
 
 // The lock's fixture (a small stream and its cameras), which ./build-splat puts beside the specs
 const LOCK = JSON.parse(readFileSync(resolve(__dirname, '../../../splat-scene.json'), 'utf8'));
@@ -21,7 +20,7 @@ const FIXTURE_DIR = resolve(__dirname, '../../fixtures/splat');
 const BLACK_PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==', 'base64');
 
 interface SceneFile { path: string, bytes: number }
-interface Scene { stream: SceneFile, cameras: SceneFile, bytes: number, splats: number, args: string[] }
+interface Scene { stream: SceneFile, cameras: SceneFile, screenshot: string, bytes: number, splats: number, args: string[] }
 
 // The page's scene description, as the backend serves it
 async function realScene(page: Page): Promise<Scene> {
@@ -135,7 +134,8 @@ async function serveFixture(page: Page, options: { pace?: (streamBytes: number) 
     };
     await page.route(SCENE_URL, route => route.fulfill({ json: fixtureScene }));
     await page.route(scene.cameras.path, route => route.fulfill({ body: cameras, contentType: 'application/octet-stream' }));
-    await page.route(SCREENSHOT_URL, route => route.fulfill({ body: BLACK_PIXEL, contentType: 'image/png' }));
+    // A function, as its URL has a query and a string is a glob
+    await page.route(url => url.pathname + url.search === scene.screenshot, route => route.fulfill({ body: BLACK_PIXEL, contentType: 'image/png' }));
     // Past the fixture's route that answers other origins with an empty page
     await page.route(streamUrl, route => route.continue());
     return { scene: fixtureScene, sent: server.sent, server };
