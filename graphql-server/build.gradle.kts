@@ -54,7 +54,7 @@ dependencies {
     implementation("de.stuebingerb:kgraphql:$KGraphQLVersion")
     implementation("de.stuebingerb:kgraphql-ktor:$KGraphQLVersion")
     // Aligns jackson for KGraphQL (2.23.0) and the YAML loader below
-    implementation(platform("com.fasterxml.jackson:jackson-bom:2.23.0"))
+    implementation(platform("com.fasterxml.jackson:jackson-bom:2.23.1"))
     // Reads the site copy (resources/content/projects.yaml); versions come from the jackson BOM above
     implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
